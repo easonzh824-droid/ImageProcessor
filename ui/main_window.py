@@ -64,12 +64,28 @@ class MainWindow(QMainWindow):
         scale_btn = QPushButton("Scale")
         scale_btn.clicked.connect(self.scale_image)
 
+        self.crop_x_input = QLineEdit("0")
+        form.addRow("Crop X", self.crop_x_input)
+
+        self.crop_y_input = QLineEdit("0")
+        form.addRow("Crop Y", self.crop_y_input)
+
+        self.crop_width_input = QLineEdit("200")
+        form.addRow("Crop Width", self.crop_width_input)
+
+        self.crop_height_input = QLineEdit("200")
+        form.addRow("Crop Height", self.crop_height_input)
+
+        crop_btn = QPushButton("Crop")
+        crop_btn.clicked.connect(self.crop_image)
+
         vbox.addWidget(load_btn)
         vbox.addWidget(save_btn)
         vbox.addSpacing(12)
         vbox.addLayout(form)
         vbox.addWidget(rotate_btn)
         vbox.addWidget(scale_btn)
+        vbox.addWidget(crop_btn)
         vbox.addStretch()
 
         return panel
@@ -106,6 +122,17 @@ class MainWindow(QMainWindow):
         except ValueError as exc:
             self._show_error(str(exc))
 
+    def crop_image(self) -> None:
+        try:
+            x = int(self.crop_x_input.text().strip())
+            y = int(self.crop_y_input.text().strip())
+            width = int(self.crop_width_input.text().strip())
+            height = int(self.crop_height_input.text().strip())
+            image = self.service.crop(x, y, width, height)
+            self._show_image(image)
+        except ValueError as exc:
+            self._show_error(str(exc))
+
     def save_image(self) -> None:
         path, _ = QFileDialog.getSaveFileName(
             self,
@@ -122,6 +149,7 @@ class MainWindow(QMainWindow):
             self._show_error(str(exc))
 
     def _show_image(self, pil_image) -> None:
+        self._sync_crop_inputs(pil_image)
         qt_image = ImageQt(pil_image)
         pixmap = QPixmap.fromImage(qt_image)
         scaled = pixmap.scaled(
@@ -138,3 +166,10 @@ class MainWindow(QMainWindow):
 
     def _show_error(self, message: str) -> None:
         QMessageBox.critical(self, "Error", message)
+
+    def _sync_crop_inputs(self, image) -> None:
+        width, height = image.size
+        self.crop_x_input.setText("0")
+        self.crop_y_input.setText("0")
+        self.crop_width_input.setText(str(width))
+        self.crop_height_input.setText(str(height))

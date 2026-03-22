@@ -2,7 +2,13 @@
 
 from PIL import Image
 
-from image_processing.processor import load_image, rotate_image, save_image, scale_image
+from image_processing.processor import (
+    crop_image,
+    load_image,
+    rotate_image,
+    save_image,
+    scale_image,
+)
 from models.image_state import ImageState
 
 
@@ -25,6 +31,12 @@ class ImageService:
     def scale(self, factor: float) -> Image.Image:
         image = self._require_image()
         updated = scale_image(image, factor)
+        self.state.image = updated
+        return updated
+
+    def crop(self, x: int, y: int, width: int, height: int) -> Image.Image:
+        image = self._require_image()
+        updated = crop_image(image, x, y, width, height)
         self.state.image = updated
         return updated
 

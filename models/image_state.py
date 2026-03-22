@@ -1,5 +1,6 @@
 ﻿from dataclasses import dataclass
 from pathlib import Path
+from typing import Optional
 
 from PIL.Image import Image
 
@@ -8,5 +9,5 @@ from PIL.Image import Image
 class ImageState:
     """Tracks the current image and its source path."""
 
-    image: Image | None = None
-    source_path: Path | None = None
+    image: Optional[Image] = None
+    source_path: Optional[Path] = None
